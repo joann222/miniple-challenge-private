@@ -26,13 +26,13 @@ except Exception:
 
 @dataclass
 class MiniPLEConfig:
-    """Configuration for the 146.5M MiniPLE model with learned attention sinks."""
+    """Configuration for MiniPLE with learned attention sinks."""
 
     architecture_version: int = 2
     vocab_size: int = 32_768
     max_seq_len: int = 2_048
 
-    n_layers: int = 18
+    n_layers: int = 20
     d_model: int = 640
     d_ff: int = 3_072
 
@@ -40,7 +40,7 @@ class MiniPLEConfig:
     n_kv_heads: int = 2
     head_dim: int = 64
     local_window: int = 256
-    attention_pattern: str = "GGLLLGLLLGLLLGLLLG"
+    attention_pattern: str = "GGLLLGLLLGLLLGLLLGLL"
     global_nope: bool = True  # Local layers keep RoPE; global layers omit it.
 
     # Gemma-4-inspired per-layer token memory.
@@ -275,9 +275,9 @@ class MiniPLEBlock(nn.Module):
 
 class MiniPLE(nn.Module):
     """
-    146,496,016-parameter causal LM for single-RTX-3090 training.
+    160,443,040-parameter scratch candidate for single-RTX-3090 training.
 
-    Global layers: 1, 2, 6, 10, 14, 18; all other layers are local.
+    Global layers: 1, 2, 6, 10, 14, 18; all other layers, including 19 and 20, are local.
     Local layers use RoPE; global layers default to NoPE.
     Every attention head has a learned zero-value softmax sink.
     The output head is tied to the token embedding.

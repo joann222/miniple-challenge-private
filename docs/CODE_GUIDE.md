@@ -30,6 +30,8 @@ An architecture change usually reaches configuration serialization, forward/loss
 
 The trainer checks vocabulary/context, prepared-file sizes, tokenizer hash, mixture declarations, batch/schedule compatibility, and resumed optimizer/data fingerprints. These are reproducibility checks. For a new experiment, make a coherent new configuration and dataset manifest; do not delete checks until an invalid combination runs.
 
+The scratch-training defaults are the 20-layer depth candidate: `d_model=640`, `d_ff=3072`, and attention pattern `GGLLLGLLLGLLLGLLLGLL`, for 160,443,040 parameters. The supplied 18-layer, 146,496,016-parameter model remains the comparison reference; its checkpoint stores its own configuration and continues to load with that architecture. This candidate keeps the reference token budget and training schedule unchanged.
+
 `DecayMixtureLoader` chooses a source per physical microbatch. A new microbatch/accumulation geometry can therefore change source grouping within optimizer updates even at the same effective batch. Preserve fixed logical batches if the experiment is meant to isolate kernel/batching speed, or report this as an ordering change.
 
 The current validation helper calls `model(x, y)` without sampled candidates. If you add MTP or routing penalties, provide an explicit ordinary-next-token evaluation path. Otherwise the frozen scorer could accidentally measure a different objective. Write a small test comparing your reported CE to a direct next-token calculation.

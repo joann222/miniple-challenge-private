@@ -143,7 +143,7 @@ class DecayMixtureLoader:
 
 def parse_args():
     p = argparse.ArgumentParser(
-        description="Train MiniPLE PLE64 (146.5M with learned sinks) with Ultra-FineWeb L2 -> L3 decay curriculum"
+        description="Train 20-layer MiniPLE PLE64 (160.4M with learned sinks) with Ultra-FineWeb L2 -> L3 decay curriculum"
     )
     p.add_argument("--data-dir", type=Path, required=True)
     p.add_argument("--out-dir", type=Path, default=Path("runs/baseline_3b"))

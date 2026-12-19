@@ -19,6 +19,17 @@ from train import MemmapTokenLoader, evaluate
 
 
 class ValidationContractTests(unittest.TestCase):
+    def test_scratch_default_architecture_parameter_count(self):
+        config = MiniPLEConfig()
+        self.assertEqual(config.n_layers, 20)
+        self.assertEqual(config.attention_pattern, "GGLLLGLLLGLLLGLLLGLL")
+
+        with torch.device("meta"):
+            model = MiniPLE(config)
+        self.assertEqual(model.num_parameters(), 160_443_040)
+        self.assertLessEqual(model.num_parameters(), 161_145_617)
+        self.assertGreaterEqual(model.num_parameters(), 131_846_415)
+
     def test_full_vocabulary_loss_is_independent_of_microbatch_and_restores_state(self):
         torch.manual_seed(1337)
         model = MiniPLE(MiniPLEConfig(
